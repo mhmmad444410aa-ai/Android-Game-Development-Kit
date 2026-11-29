@@ -1,0 +1,10 @@
+**/.gradle/
+**/build/
+**/.godot/
+**/local.properties
+*.jks
+*.keystore
+*.apk
+*.aab
+.env
+**/export_credentials.cfg

@@ -1,0 +1,44 @@
+name: Android signed release
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: templates/android-compose
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+      - run: sdkmanager 'platforms;android-36' 'build-tools;35.0.0'
+      - name: Build signed APK
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          : "${KEYSTORE_B64:?Missing signing secret}" "${RELEASE_STORE_PASSWORD:?Missing signing secret}" "${RELEASE_KEY_ALIAS:?Missing signing secret}" "${RELEASE_KEY_PASSWORD:?Missing signing secret}"
+          export RELEASE_KEYSTORE="$RUNNER_TEMP/release.jks"
+          trap 'rm -f "$RELEASE_KEYSTORE"' EXIT
+          umask 077
+          printf '%s' "$KEYSTORE_B64" | base64 --decode > "$RELEASE_KEYSTORE"
+          gradle --no-daemon :app:testDebugUnitTest :app:lintDebug :app:assembleRelease
+          mkdir -p dist
+          cp app/build/outputs/apk/release/app-release.apk dist/
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs dist/app-release.apk > dist/certificate.txt
+          (cd dist && sha256sum app-release.apk > SHA256SUMS.txt)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: signed-release
+          path: templates/android-compose/dist/
+          if-no-files-found: error

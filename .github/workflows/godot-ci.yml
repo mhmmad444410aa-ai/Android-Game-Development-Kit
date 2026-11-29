@@ -1,0 +1,29 @@
+name: Godot smoke tests
+on:
+  push:
+    paths: ['templates/godot-*/**', '.github/workflows/godot-ci.yml']
+  pull_request:
+    paths: ['templates/godot-*/**', '.github/workflows/godot-ci.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        template: [godot-2d, godot-3d]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Godot
+        run: |
+          curl --fail --location --retry 3 -o godot.zip https://github.com/godotengine/godot-builds/releases/download/4.4.1-stable/Godot_v4.4.1-stable_linux.x86_64.zip
+          unzip godot.zip
+          chmod +x Godot_v4.4.1-stable_linux.x86_64
+      - name: Import and run
+        run: |
+          set -euo pipefail
+          GODOT=./Godot_v4.4.1-stable_linux.x86_64
+          "$GODOT" --headless --path templates/${{ matrix.template }} --editor --import 2>&1 | tee import.log
+          "$GODOT" --headless --path templates/${{ matrix.template }} --quit-after 120 2>&1 | tee smoke.log
+          if grep -E 'SCRIPT ERROR|Parse Error|^ERROR:' import.log smoke.log; then exit 1; fi

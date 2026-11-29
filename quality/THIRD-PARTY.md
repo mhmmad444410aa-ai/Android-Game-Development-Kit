@@ -1,0 +1,2 @@
+# Licensing rules
+MIT, Apache-2.0, BSD and CC0 usually permit commercial use under their respective conditions. GPL permits commercial distribution but may require providing corresponding source and license obligations; do not mix blindly. CC BY requires attribution; CC BY-NC is not commercial. No license means no assumed reuse permission. Record exact upstream revision and license separately for code, graphics, fonts, sound, models and dependencies. Review trademark rights. Original kit snippets are not a license grant for external links.

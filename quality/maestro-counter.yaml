@@ -1,0 +1,9 @@
+appId: com.example.starter
+---
+- launchApp:
+    clearState: true
+- assertVisible: "0"
+- tapOn: "Add"
+- assertVisible: "1"
+- tapOn: "Reset"
+- assertVisible: "0"

@@ -1,0 +1,2 @@
+# Localization
+Android uses default English, en-GB, ar and pt-BR string resources (included). Use stringResource, plural resources, locale-aware numbers/dates, start/end rather than left/right. Verify RTL and long translations on device. Godot: import translations.csv as Translation resources, enable them in Project Settings and use tr("SCORE"), tr("PLAY") etc. Game prototypes currently have English score labels; integrate translations into each new game's UI and test. Never translate package identifiers.

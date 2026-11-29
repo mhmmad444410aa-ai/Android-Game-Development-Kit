@@ -1,0 +1,12 @@
+# Release gates
+- Unique features/content and original icon; not a recolored clone.
+- Verify licenses and register third-party assets with attribution.
+- Verify app ID, versionCode, icon, accessibility, RTL, translations, offline persistence, screen sizes.
+- Run unit tests, lint, UI tests and Godot headless smoke checks; play every level and verify reachable solutions.
+- Test real Huawei devices, old EMUI, arm64 and any supported ABI; confirm no missing native library.
+- Verify signed release with apksigner and record SHA-256 certificate fingerprint and APK file hash separately.
+- Validate privacy link externally and in-app; disclose actual data collection and ad SDK; check child-directed policy.
+- Verify ad consent, placements, test IDs, offline and no-fill.
+- Real screenshots and promotional assets; no misleading generated gameplay.
+- No secret keys committed. Keep signing backup securely.
+- Do not publish until all applicable gates pass.
