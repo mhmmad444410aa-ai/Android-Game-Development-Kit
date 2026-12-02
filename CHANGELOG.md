@@ -6,3 +6,6 @@
 
 ## 2026-12-01
 - Fix SDK setup action default package list: obsolete `tools` package caused exit 1. Explicitly install `platform-tools` and retain the existing API 36 installation step. Applies to CI and signed release. Revalidation pending.
+
+## 2026-12-02
+- Android CI on the previous revision passed. Add a dependency-free locale key validation gate to debug CI and signed release for Arabic, British English and Brazilian Portuguese. New CI validation pending.

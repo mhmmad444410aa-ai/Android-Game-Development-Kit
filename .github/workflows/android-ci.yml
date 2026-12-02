@@ -15,6 +15,8 @@ jobs:
         working-directory: templates/android-compose
     steps:
       - uses: actions/checkout@v4
+      - name: Validate required translations
+        run: python3 check_translations.py
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
