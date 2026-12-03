@@ -31,13 +31,14 @@ func _ready() -> void:
     add_child(hud)
     label.position = Vector2(24, 40)
     label.add_theme_font_size_override("font_size", 34)
+    label.mouse_filter = Control.MOUSE_FILTER_IGNORE
     hud.add_child(label)
     _refresh()
 
 func _unhandled_input(event: InputEvent) -> void:
     if event is InputEventScreenTouch and event.pressed:
         _tap(event.position)
-    elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+    elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT and event.device != InputEvent.DEVICE_ID_EMULATION:
         _tap(event.position)
 
 func _tap(point: Vector2) -> void:

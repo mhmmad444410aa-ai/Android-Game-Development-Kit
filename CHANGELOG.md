@@ -9,3 +9,7 @@
 
 ## 2026-12-02
 - Android CI on the previous revision passed. Add a dependency-free locale key validation gate to debug CI and signed release for Arabic, British English and Brazilian Portuguese. New CI validation pending.
+
+## 2026-12-03
+- Confirm Android CI passed on the translation-validation revision.
+- Godot 3D: prevent touch-to-mouse duplicate input, ignore emulated mouse events, and make the score HUD transparent to pointer input. Document physical-device validation requirement. New smoke checks pending.
