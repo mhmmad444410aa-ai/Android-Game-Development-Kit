@@ -13,3 +13,6 @@
 ## 2026-12-03
 - Confirm Android CI passed on the translation-validation revision.
 - Godot 3D: prevent touch-to-mouse duplicate input, ignore emulated mouse events, and make the score HUD transparent to pointer input. Document physical-device validation requirement. New smoke checks pending.
+
+## 2026-12-06
+- Confirm prior Godot smoke tests passed. Add real rendered screenshots of both Godot starters to CI using Xvfb and ImageMagick; retain headless checks. Screenshots are desktop previews, not Android device acceptance evidence. New CI pending. No external art or game code added.
