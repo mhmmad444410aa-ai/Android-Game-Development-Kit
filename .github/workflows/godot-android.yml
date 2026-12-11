@@ -1,0 +1,79 @@
+name: Godot Android test APKs
+on:
+  push:
+    paths: ['templates/godot-*/**', '.github/workflows/godot-android.yml']
+  pull_request:
+    paths: ['templates/godot-*/**', '.github/workflows/godot-android.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        template: [godot-2d, godot-3d]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407
+        with:
+          packages: platform-tools
+      - name: Install SDK and matching Godot templates
+        run: |
+          set -euo pipefail
+          sdkmanager 'build-tools;34.0.0' 'platforms;android-34'
+          base=https://github.com/godotengine/godot-builds/releases/download/4.4.1-stable
+          curl -fL --retry 3 "$base/Godot_v4.4.1-stable_linux.x86_64.zip" -o /tmp/godot.zip
+          unzip -q /tmp/godot.zip -d /tmp/godot
+          sudo install -m 755 /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 /usr/local/bin/godot
+          curl -fL --retry 3 "$base/Godot_v4.4.1-stable_export_templates.tpz" -o /tmp/templates.tpz
+          unzip -q /tmp/templates.tpz -d /tmp/templates
+          mkdir -p "$HOME/.local/share/godot/export_templates/4.4.1.stable"
+          cp -a /tmp/templates/templates/. "$HOME/.local/share/godot/export_templates/4.4.1.stable/"
+      - name: Configure ephemeral debug signing
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/.android" "$HOME/.config/godot"
+          keytool -genkeypair -keystore "$RUNNER_TEMP/debug.keystore" -storepass android -keypass android -alias androiddebugkey -dname "CN=Android Debug" -keyalg RSA -keysize 2048 -validity 10000
+          cat > "$HOME/.config/godot/editor_settings-4.4.tres" <<EOF
+          [gd_resource type="EditorSettings" format=3]
+          [resource]
+          export/android/java_sdk_path = "$JAVA_HOME"
+          export/android/android_sdk_path = "$ANDROID_HOME"
+          export/android/debug_keystore = "$RUNNER_TEMP/debug.keystore"
+          export/android/debug_keystore_user = "androiddebugkey"
+          export/android/debug_keystore_pass = "android"
+          EOF
+      - name: Export and verify
+        env:
+          TEMPLATE: ${{ matrix.template }}
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          godot --headless --editor --path "templates/$TEMPLATE" --import --quit
+          godot --headless --path "templates/$TEMPLATE" --export-debug Android "$PWD/dist/$TEMPLATE.apk"
+          test -s "dist/$TEMPLATE.apk"
+          tools="$ANDROID_HOME/build-tools/34.0.0"
+          "$tools/apksigner" verify --verbose --print-certs "dist/$TEMPLATE.apk" > dist/signature.txt
+          "$tools/aapt" dump badging "dist/$TEMPLATE.apk" > dist/package.txt
+          grep -F "package: name='com.example.starter${TEMPLATE#godot-}'" dist/package.txt
+          python3 - "$TEMPLATE" <<'PY'
+          import sys, zipfile
+          with zipfile.ZipFile('dist/' + sys.argv[1] + '.apk') as z:
+              assert z.testzip() is None
+              for abi in ('arm64-v8a', 'armeabi-v7a'):
+                  assert any(n.startswith('lib/' + abi + '/') and n.endswith('.so') for n in z.namelist()), abi
+          PY
+          (cd dist && sha256sum "$TEMPLATE.apk" > SHA256SUMS.txt && sha256sum -c SHA256SUMS.txt)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.template }}-test-apk
+          path: dist/
+          if-no-files-found: error
+          retention-days: 14
