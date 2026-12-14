@@ -13,3 +13,6 @@
 ## 2026-12-03
 - Confirm Android CI passed on the translation-validation revision.
 - Godot 3D: prevent touch-to-mouse duplicate input, ignore emulated mouse events, and make the score HUD transparent to pointer input. Document physical-device validation requirement. New smoke checks pending.
+
+## 2026-12-11
+- Add separate Godot 4.4.1 Android debug export matrix with ARM ABI, signature, package and SHA-256 checks. Enable required ETC2/ASTC imports. Test-only signing is ephemeral; no production credentials. CI and device validation pending.
