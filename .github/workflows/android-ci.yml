@@ -28,9 +28,24 @@ jobs:
         uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3
         with:
           packages: platform-tools
-      - run: sdkmanager 'platforms;android-36'
+      - run: sdkmanager 'platforms;android-36' 'build-tools;35.0.0'
       - run: gradle --no-daemon :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
+      - name: Verify debug APK and generate checksum
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd app/build/outputs/apk/debug
+          test -s app-debug.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs app-debug.apk > certificate.txt
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging app-debug.apk > package.txt
+          sha256sum app-debug.apk > SHA256SUMS.txt
+          sha256sum -c SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
           name: android-debug
-          path: templates/android-compose/app/build/outputs/apk/debug/*.apk
+          path: |
+            templates/android-compose/app/build/outputs/apk/debug/app-debug.apk
+            templates/android-compose/app/build/outputs/apk/debug/certificate.txt
+            templates/android-compose/app/build/outputs/apk/debug/package.txt
+            templates/android-compose/app/build/outputs/apk/debug/SHA256SUMS.txt
+          if-no-files-found: error

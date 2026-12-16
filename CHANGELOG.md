@@ -16,3 +16,6 @@
 
 ## 2026-12-11
 - Add separate Godot 4.4.1 Android debug export matrix with ARM ABI, signature, package and SHA-256 checks. Enable required ETC2/ASTC imports. Test-only signing is ephemeral; no production credentials. CI and device validation pending.
+
+## 2026-12-15
+- Reconcile Android debug APK verification with the merged Godot export pipeline. Preserve both changes; verify signature, package metadata and SHA-256 before upload. Prior branch CI passed; combined revision CI pending.
