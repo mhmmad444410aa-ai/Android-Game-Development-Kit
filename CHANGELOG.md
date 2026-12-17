@@ -19,3 +19,6 @@
 
 ## 2026-12-15
 - Reconcile Android debug APK verification with the merged Godot export pipeline. Preserve both changes; verify signature, package metadata and SHA-256 before upload. Prior branch CI passed; combined revision CI pending.
+
+## 2026-12-17
+- Reconcile the previously successful Godot desktop screenshot workflow with current main, preserving Android APK verification and Godot Android export. Capture real rendered previews for both templates; these are not physical-device acceptance evidence. Combined revision CI pending. No external game assets or runtime dependencies added.
