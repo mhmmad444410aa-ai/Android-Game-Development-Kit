@@ -14,5 +14,11 @@
 - Confirm Android CI passed on the translation-validation revision.
 - Godot 3D: prevent touch-to-mouse duplicate input, ignore emulated mouse events, and make the score HUD transparent to pointer input. Document physical-device validation requirement. New smoke checks pending.
 
-## 2026-12-06
-- Confirm prior Godot smoke tests passed. Add real rendered screenshots of both Godot starters to CI using Xvfb and ImageMagick; retain headless checks. Screenshots are desktop previews, not Android device acceptance evidence. New CI pending. No external art or game code added.
+## 2026-12-11
+- Add separate Godot 4.4.1 Android debug export matrix with ARM ABI, signature, package and SHA-256 checks. Enable required ETC2/ASTC imports. Test-only signing is ephemeral; no production credentials. CI and device validation pending.
+
+## 2026-12-15
+- Reconcile Android debug APK verification with the merged Godot export pipeline. Preserve both changes; verify signature, package metadata and SHA-256 before upload. Prior branch CI passed; combined revision CI pending.
+
+## 2026-12-17
+- Reconcile the previously successful Godot desktop screenshot workflow with current main, preserving Android APK verification and Godot Android export. Capture real rendered previews for both templates; these are not physical-device acceptance evidence. Combined revision CI pending. No external game assets or runtime dependencies added.
