@@ -22,3 +22,6 @@
 
 ## 2026-12-17
 - Reconcile the previously successful Godot desktop screenshot workflow with current main, preserving Android APK verification and Godot Android export. Capture real rendered previews for both templates; these are not physical-device acceptance evidence. Combined revision CI pending. No external game assets or runtime dependencies added.
+
+## 2026-12-18
+- Godot 3D: add original procedural arena geometry, target ring and pedestal, ambient lighting, directional shadows, readable score outline and short target spawn animation. Preserve touch/mouse deduplication and hit radius. No imported assets or runtime dependencies. CI and device validation pending.
