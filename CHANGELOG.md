@@ -25,3 +25,6 @@
 
 ## 2026-12-18
 - Godot 3D: add original procedural arena geometry, target ring and pedestal, ambient lighting, directional shadows, readable score outline and short target spawn animation. Preserve touch/mouse deduplication and hit radius. No imported assets or runtime dependencies. CI and device validation pending.
+
+## 2026-12-24
+- Godot 3D: add earned virtual coins, four target colours, offline purchase/equip flow and validated local save loading. No external assets, payments or dependencies. CI and device validation pending.
