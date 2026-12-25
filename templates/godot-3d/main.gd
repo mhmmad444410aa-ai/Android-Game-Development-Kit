@@ -1,5 +1,14 @@
 extends Node3D
 var score := 0
+var coins := 0
+var owned: Array[int] = [0]
+var selected := 0
+const PRICES = [0, 10, 50, 10000]
+const COLOURS = ["#16b8a6", "#478cff", "#ed7851", "#ffd17a"]
+const SAVE_PATH = "user://target_shop.cfg"
+var shop := VBoxContainer.new()
+var shop_toggle := Button.new()
+var shop_buttons: Array[Button] = []
 var label := Label.new()
 var target := MeshInstance3D.new()
 var camera := Camera3D.new()
@@ -73,6 +82,23 @@ func _ready() -> void:
     label.add_theme_constant_override("outline_size", 8)
     label.mouse_filter = Control.MOUSE_FILTER_IGNORE
     hud.add_child(label)
+    _load_shop()
+    shop_toggle.text = _shop_text("shop")
+    shop_toggle.position = Vector2(24, 100)
+    shop_toggle.custom_minimum_size = Vector2(140, 64)
+    hud.add_child(shop_toggle)
+    shop.layout_direction = Control.LAYOUT_DIRECTION_RTL if TranslationServer.get_locale().begins_with("ar") else Control.LAYOUT_DIRECTION_LTR
+    shop.position = Vector2(24, 180)
+    hud.add_child(shop)
+    shop.hide()
+    shop_toggle.pressed.connect(func(): shop.visible = not shop.visible)
+    for i in range(PRICES.size()):
+        var button := Button.new()
+        button.custom_minimum_size = Vector2(240, 64)
+        button.pressed.connect(_choose_colour.bind(i))
+        shop.add_child(button)
+        shop_buttons.append(button)
+    _update_shop()
     _refresh()
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -82,16 +108,21 @@ func _unhandled_input(event: InputEvent) -> void:
         _tap(event.position)
 
 func _tap(point: Vector2) -> void:
+    if shop.visible:
+        return
     if camera.is_position_behind(target.global_position):
         return
     var screen := camera.unproject_position(target.global_position)
     var edge := camera.unproject_position(target.global_position + camera.global_transform.basis.x * 0.65)
     if point.distance_to(screen) <= maxf(35.0, screen.distance_to(edge)):
         score += 1
+        coins += 1
+        _save_shop()
+        _update_shop()
         _refresh()
 
 func _refresh() -> void:
-    label.text = "Score: %d" % score
+    label.text = _shop_text("hud") % [score, coins]
     target.position = Vector3(rng.randf_range(-2, 2), 0.77, rng.randf_range(-2, 2))
     pedestal.position = Vector3(target.position.x, 0.06, target.position.z)
     # Animate only the visual, preserving the existing hit-test radius.
@@ -116,3 +147,60 @@ func _strip(at: Vector3, dimensions: Vector3) -> void:
     strip.material_override = _material(Color("#38546b"), 1.0)
     add_child(strip)
 
+
+func _choose_colour(index: int) -> void:
+    if index < 0 or index >= PRICES.size():
+        return
+    if not owned.has(index):
+        if coins < PRICES[index]:
+            return
+        coins -= PRICES[index]
+        owned.append(index)
+    selected = index
+    _save_shop()
+    _update_shop()
+
+func _update_shop() -> void:
+    var material := target_visual.material_override as StandardMaterial3D
+    material.albedo_color = Color(COLOURS[selected])
+    label.text = _shop_text("hud") % [score, coins]
+    var names := [_shop_text("teal"), _shop_text("blue"), _shop_text("coral"), _shop_text("gold")]
+    for i in range(shop_buttons.size()):
+        var button := shop_buttons[i]
+        var status := _shop_text("selected") if i == selected else (_shop_text("equip") if owned.has(i) else str(PRICES[i]))
+        button.text = "%s — %s" % [names[i], status]
+        button.disabled = i == selected or (not owned.has(i) and coins < PRICES[i])
+
+func _save_shop() -> void:
+    var config := ConfigFile.new()
+    config.set_value("shop", "coins", coins)
+    config.set_value("shop", "owned", owned)
+    config.set_value("shop", "selected", selected)
+    if config.save(SAVE_PATH) != OK:
+        push_warning("Could not save local shop progress")
+
+func _load_shop() -> void:
+    var config := ConfigFile.new()
+    if config.load(SAVE_PATH) != OK:
+        return
+    var saved_coins: Variant = config.get_value("shop", "coins", 0)
+    if saved_coins is int:
+        coins = maxi(0, saved_coins)
+    var saved_owned: Variant = config.get_value("shop", "owned", [])
+    if saved_owned is Array:
+        for item in saved_owned:
+            if item is int and item >= 0 and item < PRICES.size() and not owned.has(item):
+                owned.append(item)
+    var saved_selected: Variant = config.get_value("shop", "selected", 0)
+    if saved_selected is int and owned.has(saved_selected):
+        selected = saved_selected
+
+# Original, dependency-free strings; English fallback for unsupported locales.
+func _shop_text(key: String) -> String:
+    var language := TranslationServer.get_locale().get_slice("_", 0).get_slice("-", 0)
+    var strings := {
+        "en": {"shop": "Shop", "hud": "Score: %d | Coins: %d", "teal": "Teal", "blue": "Blue", "coral": "Coral", "gold": "Gold", "selected": "Selected", "equip": "Equip"},
+        "ar": {"shop": "المتجر", "hud": "النقاط: %d | العملات: %d", "teal": "فيروزي", "blue": "أزرق", "coral": "مرجاني", "gold": "ذهبي", "selected": "محدد", "equip": "استخدام"},
+        "pt": {"shop": "Loja", "hud": "Pontos: %d | Moedas: %d", "teal": "Turquesa", "blue": "Azul", "coral": "Coral", "gold": "Dourado", "selected": "Selecionado", "equip": "Equipar"}
+    }
+    return str(strings.get(language, strings["en"]).get(key, key))
