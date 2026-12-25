@@ -83,10 +83,11 @@ func _ready() -> void:
     label.mouse_filter = Control.MOUSE_FILTER_IGNORE
     hud.add_child(label)
     _load_shop()
-    shop_toggle.text = "Shop"
+    shop_toggle.text = _shop_text("shop")
     shop_toggle.position = Vector2(24, 100)
     shop_toggle.custom_minimum_size = Vector2(140, 64)
     hud.add_child(shop_toggle)
+    shop.layout_direction = Control.LAYOUT_DIRECTION_RTL if TranslationServer.get_locale().begins_with("ar") else Control.LAYOUT_DIRECTION_LTR
     shop.position = Vector2(24, 180)
     hud.add_child(shop)
     shop.hide()
@@ -121,7 +122,7 @@ func _tap(point: Vector2) -> void:
         _refresh()
 
 func _refresh() -> void:
-    label.text = "Score: %d | Coins: %d" % [score, coins]
+    label.text = _shop_text("hud") % [score, coins]
     target.position = Vector3(rng.randf_range(-2, 2), 0.77, rng.randf_range(-2, 2))
     pedestal.position = Vector3(target.position.x, 0.06, target.position.z)
     # Animate only the visual, preserving the existing hit-test radius.
@@ -162,11 +163,11 @@ func _choose_colour(index: int) -> void:
 func _update_shop() -> void:
     var material := target_visual.material_override as StandardMaterial3D
     material.albedo_color = Color(COLOURS[selected])
-    label.text = "Score: %d | Coins: %d" % [score, coins]
-    var names := ["Teal", "Blue", "Coral", "Gold"]
+    label.text = _shop_text("hud") % [score, coins]
+    var names := [_shop_text("teal"), _shop_text("blue"), _shop_text("coral"), _shop_text("gold")]
     for i in range(shop_buttons.size()):
         var button := shop_buttons[i]
-        var status := "Selected" if i == selected else ("Equip" if owned.has(i) else str(PRICES[i]))
+        var status := _shop_text("selected") if i == selected else (_shop_text("equip") if owned.has(i) else str(PRICES[i]))
         button.text = "%s — %s" % [names[i], status]
         button.disabled = i == selected or (not owned.has(i) and coins < PRICES[i])
 
@@ -193,3 +194,13 @@ func _load_shop() -> void:
     var saved_selected: Variant = config.get_value("shop", "selected", 0)
     if saved_selected is int and owned.has(saved_selected):
         selected = saved_selected
+
+# Original, dependency-free strings; English fallback for unsupported locales.
+func _shop_text(key: String) -> String:
+    var language := TranslationServer.get_locale().get_slice("_", 0).get_slice("-", 0)
+    var strings := {
+        "en": {"shop": "Shop", "hud": "Score: %d | Coins: %d", "teal": "Teal", "blue": "Blue", "coral": "Coral", "gold": "Gold", "selected": "Selected", "equip": "Equip"},
+        "ar": {"shop": "المتجر", "hud": "النقاط: %d | العملات: %d", "teal": "فيروزي", "blue": "أزرق", "coral": "مرجاني", "gold": "ذهبي", "selected": "محدد", "equip": "استخدام"},
+        "pt": {"shop": "Loja", "hud": "Pontos: %d | Moedas: %d", "teal": "Turquesa", "blue": "Azul", "coral": "Coral", "gold": "Dourado", "selected": "Selecionado", "equip": "Equipar"}
+    }
+    return str(strings.get(language, strings["en"]).get(key, key))
