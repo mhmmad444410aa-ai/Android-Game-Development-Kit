@@ -84,17 +84,25 @@ func _ready() -> void:
     hud.add_child(label)
     _load_shop()
     shop_toggle.text = _shop_text("shop")
+    # Original vector cart icon, rasterised locally by Godot; no external assets.
+    var cart := Image.new()
+    var svg := '<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><path d="M3 5h4l4 16h15l3-12H9" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="13" cy="26" r="2.5" fill="#ffffff"/><circle cx="24" cy="26" r="2.5" fill="#ffffff"/></svg>'
+    if cart.load_svg_from_string(svg) == OK:
+        shop_toggle.icon = ImageTexture.create_from_image(cart)
+    shop_toggle.add_theme_font_size_override("font_size", 24)
     shop_toggle.position = Vector2(24, 100)
     shop_toggle.custom_minimum_size = Vector2(140, 64)
     hud.add_child(shop_toggle)
     shop.layout_direction = Control.LAYOUT_DIRECTION_RTL if TranslationServer.get_locale().begins_with("ar") else Control.LAYOUT_DIRECTION_LTR
+    shop.add_theme_constant_override("separation", 10)
     shop.position = Vector2(24, 180)
     hud.add_child(shop)
     shop.hide()
     shop_toggle.pressed.connect(func(): shop.visible = not shop.visible)
     for i in range(PRICES.size()):
         var button := Button.new()
-        button.custom_minimum_size = Vector2(240, 64)
+        button.custom_minimum_size = Vector2(280, 68)
+        button.add_theme_font_size_override("font_size", 22)
         button.pressed.connect(_choose_colour.bind(i))
         shop.add_child(button)
         shop_buttons.append(button)
