@@ -25,3 +25,12 @@
 
 ## 2026-12-18
 - Godot 3D: add original procedural arena geometry, target ring and pedestal, ambient lighting, directional shadows, readable score outline and short target spawn animation. Preserve touch/mouse deduplication and hit radius. No imported assets or runtime dependencies. CI and device validation pending.
+
+## 2026-12-24
+- Godot 3D: add earned virtual coins, four target colours, offline purchase/equip flow and validated local save loading. No external assets, payments or dependencies. CI and device validation pending.
+
+## 2026-12-25
+- Godot 3D shop: localise HUD, colour names and purchase/equip labels for English, Arabic and Brazilian Portuguese; set Arabic shop layout direction. Original strings, no external assets or dependencies. Previous shop revision passed CI; new revision pending device and CI checks.
+
+## 2026-12-28
+- Godot 3D shop: add original procedural cart icon, larger text and spaced touch targets. No external assets or dependencies. Previous translated revision passed both Godot workflows; new revision pending CI and device checks.
